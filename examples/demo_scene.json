@@ -1,0 +1,32 @@
+{
+  "width": 1080,
+  "height": 1920,
+  "fps": 60,
+  "background": "#faf9f5",
+  "scenes": [
+    {
+      "duration": 2.4,
+      "background": "#faf9f5",
+      "transition": "none",
+      "elements": [
+        { "type": "pill", "text": "SS-MOTION 1.0 · ZERO CHROME", "x": 0.5, "y": 0.18, "size": 28, "bg": "#fdf3ee", "border": "#e6b8a2", "color": "#b55432", "anim": "slide_up", "delay": 0.05 },
+        { "type": "text", "text": "Thay thế Remotion 1.02 GB\nbằng 1 file ~120 KB", "x": 0.5, "y": 0.34, "size": 64, "weight": "bold", "color": "#1f1e1b", "anim": "spring_up", "delay": 0.2 },
+        { "type": "card", "x": 0.5, "y": 0.60, "w": 0.84, "h": 0.24, "bg": "#ffffff", "border": "#e5e0d5", "radius": 28, "anim": "scale_in", "delay": 0.4 },
+        { "type": "counter", "from": 0, "to": 60, "suffix": " FPS · 1080p", "x": 0.5, "y": 0.57, "size": 84, "color": "#c96442", "delay": 0.5, "duration": 1.1 },
+        { "type": "text", "text": "Không Chrome · Không Node.js · 0đ Offline", "x": 0.5, "y": 0.66, "size": 32, "weight": "regular", "color": "#625d54", "anim": "fade", "delay": 0.7 },
+        { "type": "progress_bar", "x": 0.5, "y": 0.85, "w": 0.74, "h": 14, "bg": "#e5e0d5", "fill": "#c96442", "delay": 0.2 }
+      ]
+    },
+    {
+      "duration": 2.6,
+      "background": "#faf9f5",
+      "transition": "fade",
+      "elements": [
+        { "type": "pill", "text": "BENCHMARK THỰC TẾ · APPLE SILICON", "x": 0.5, "y": 0.14, "size": 26, "bg": "#edf7f1", "border": "#b8dfc8", "color": "#2b6e49", "anim": "slide_up", "delay": 0.05 },
+        { "type": "text", "text": "Nhẹ hơn 5,000 lần\nchạy thẳng phần cứng", "x": 0.5, "y": 0.28, "size": 62, "weight": "bold", "color": "#1f1e1b", "anim": "spring_up", "delay": 0.15 },
+        { "type": "image", "src": "sample.png", "x": 0.5, "y": 0.56, "w": 0.88, "h": 0.34, "radius": 22, "border": "#e5e0d5", "anim": "ken_burns", "delay": 0.25 },
+        { "type": "pill", "text": "MIT Open-Source · github.com/toilahung1/ss-motion-1.0", "x": 0.5, "y": 0.84, "size": 26, "bg": "#1f1e1b", "color": "#faf9f5", "anim": "spring_up", "delay": 0.55 }
+      ]
+    }
+  ]
+}
