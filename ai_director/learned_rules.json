@@ -1,0 +1,8 @@
+[
+  "Chữ tiếng Việt không bị cắt mép hay đè nhau, tương phản dễ đọc, bố cục thoáng đẹp.",
+  "Mỗi dòng text tiêu đề (size 52-60) tối đa 22-26 ký tự, bắt buộc xuống dòng \\n thành 2 dòng cân đối để không bao giờ tràn mép khung hình.",
+  "Hai phần tử text/pill/counter trong cùng 1 cảnh phải cách nhau tối thiểu delta_y >= 0.11 để không đè chữ lên nhau.",
+  "Tuyệt đối không lặp lại cùng một màu nền và cùng một bố cục ở 2 cảnh liên tiếp: hãy xen kẽ nền sáng (#faf9f5) với cảnh nhấn nền tối (#141519) hoặc đổi căn lề left/center.",
+  "Mỗi cảnh phải có đúng 1 câu voice_line tiếng Việt tự nhiên (14-26 từ), giàu cảm xúc, khớp trực tiếp với con số hoặc tiêu đề đang hiển thị trên màn hình.",
+  "Độ tương phản màu chữ (color) trên màu nền (background hoặc card bg) phải đạt chuẩn WCAG >= 4.5:1 (chữ tối #1f1e1b trên nền sáng #faf9f5/#ffffff; chữ sáng #f8f9fc trên nền tối #141519/#1f2229)."
+]

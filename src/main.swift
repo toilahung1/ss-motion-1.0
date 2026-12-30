@@ -3,14 +3,38 @@ import AVFoundation
 import CoreGraphics
 import CoreText
 import ImageIO
+import VideoToolbox
 import Darwin
 
 // MARK: - Scene JSON Schema
+struct SfxEvent: Decodable {
+    let src: String
+    let at: Double?
+    let volume: Double?
+}
+
+struct VideoAudioClip: Decodable {
+    let src: String
+    let at: Double?
+    let duration: Double?
+    let volume: Double?
+}
+
+struct AudioConfig: Decodable {
+    let voiceover: String?
+    let bgm: String?
+    let bgm_volume: Double?
+    let voice_volume: Double?
+    let sfx: [SfxEvent]?
+    let video_clips: [VideoAudioClip]?
+}
+
 struct Project: Decodable {
     let width: Int
     let height: Int
     let fps: Int
     let background: String?
+    let audio: AudioConfig?
     let scenes: [Scene]
 }
 
@@ -85,7 +109,7 @@ func peakMemoryMB() -> Double {
     return Double(ru.ru_maxrss) / (1024.0 * 1024.0)
 }
 
-// MARK: - Image Cache
+// MARK: - Image & Hardware Video Frame Cache
 var imageCache: [String: CGImage] = [:]
 func loadCGImage(_ path: String, baseDir: URL) -> CGImage? {
     if let cached = imageCache[path] { return cached }
@@ -94,6 +118,94 @@ func loadCGImage(_ path: String, baseDir: URL) -> CGImage? {
           let img = CGImageSourceCreateImageAtIndex(src, 0, nil) else { return nil }
     imageCache[path] = img
     return img
+}
+
+final class VideoClipDecoder {
+    let asset: AVURLAsset
+    let duration: Double
+    private var reader: AVAssetReader?
+    private var output: AVAssetReaderOutput?
+    private var lastPTS: Double = -1.0
+    private var currentImage: CGImage?
+
+    init?(url: URL) {
+        let a = AVURLAsset(url: url)
+        guard a.tracks(withMediaType: .video).first != nil else { return nil }
+        self.asset = a
+        self.duration = max(0.05, CMTimeGetSeconds(a.duration))
+        self.restart(at: 0.0)
+    }
+
+    private func restart(at startSec: Double) {
+        reader?.cancelReading()
+        guard let r = try? AVAssetReader(asset: asset),
+              let vTrack = asset.tracks(withMediaType: .video).first else { return }
+        let pixAttrs: [String: Any] = [
+            kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32BGRA
+        ]
+        // Use VideoCompositionOutput so rotated iPhone portrait .mov/.mp4 clips render upright automatically
+        let vc = AVMutableVideoComposition(propertiesOf: asset)
+        let out: AVAssetReaderOutput
+        if vc.renderSize.width > 0 && vc.renderSize.height > 0 {
+            let vco = AVAssetReaderVideoCompositionOutput(videoTracks: [vTrack], videoSettings: pixAttrs)
+            vco.videoComposition = vc
+            vco.alwaysCopiesSampleData = false
+            out = vco
+        } else {
+            let tro = AVAssetReaderTrackOutput(track: vTrack, outputSettings: pixAttrs)
+            tro.alwaysCopiesSampleData = false
+            out = tro
+        }
+        if startSec > 0.01 {
+            r.timeRange = CMTimeRange(start: CMTime(seconds: startSec, preferredTimescale: 600), duration: .positiveInfinity)
+        }
+        if r.canAdd(out) {
+            r.add(out)
+            r.startReading()
+            self.reader = r
+            self.output = out
+            self.lastPTS = startSec - 0.001
+        }
+    }
+
+    func frame(at localTime: Double) -> CGImage? {
+        let modT = duration > 0.08 ? localTime.truncatingRemainder(dividingBy: duration) : 0.0
+        if reader == nil || modT < lastPTS - 0.08 || reader?.status == .failed {
+            restart(at: max(0.0, modT))
+        }
+        guard let out = output else { return currentImage }
+        while lastPTS < modT {
+            guard let sb = out.copyNextSampleBuffer() else {
+                // Reached EOF; loop back if needed
+                restart(at: 0.0)
+                break
+            }
+            let pts = CMTimeGetSeconds(CMSampleBufferGetPresentationTimeStamp(sb))
+            if let pb = CMSampleBufferGetImageBuffer(sb) {
+                var cgOpt: CGImage?
+                VTCreateCGImageFromCVPixelBuffer(pb, options: nil, imageOut: &cgOpt)
+                if let cg = cgOpt {
+                    currentImage = cg
+                }
+            }
+            if pts.isFinite {
+                lastPTS = pts
+            } else {
+                break
+            }
+        }
+        return currentImage
+    }
+}
+
+var videoCache: [String: VideoClipDecoder] = [:]
+func loadVideoFrame(_ path: String, at localTime: Double, baseDir: URL) -> CGImage? {
+    let url = path.hasPrefix("/") ? URL(fileURLWithPath: path) : baseDir.appendingPathComponent(path)
+    let key = url.path
+    if videoCache[key] == nil {
+        videoCache[key] = VideoClipDecoder(url: url)
+    }
+    return videoCache[key]?.frame(at: max(0.0, localTime))
 }
 
 // MARK: - Drawing Primitives (Top-left coordinate system via CTM flip)
@@ -111,7 +223,8 @@ func drawMultilineText(
     fontSize: CGFloat,
     bold: Bool,
     color: CGColor,
-    maxWidth: CGFloat
+    maxWidth: CGFloat,
+    align: String = "center"
 ) {
     let fontName = (bold ? "HelveticaNeue-Bold" : "HelveticaNeue") as CFString
     let ctFont = CTFontCreateWithName(fontName, fontSize, nil)
@@ -119,9 +232,9 @@ func drawMultilineText(
     let lineHeight = fontSize * 1.28
     let totalH = CGFloat(lines.count) * lineHeight
     let startY = centerY - totalH * 0.5 + fontSize * 0.85
+    let al = align.lowercased()
 
     ctx.saveGState()
-    // CoreText expects bottom-up text matrix inside flipped context
     ctx.textMatrix = CGAffineTransform(scaleX: 1.0, y: -1.0)
     for (idx, lineStr) in lines.enumerated() {
         let attrs: [CFString: Any] = [
@@ -131,7 +244,14 @@ func drawMultilineText(
         let attrStr = CFAttributedStringCreate(nil, lineStr as CFString, attrs as CFDictionary)!
         let ctLine = CTLineCreateWithAttributedString(attrStr)
         let bounds = CTLineGetBoundsWithOptions(ctLine, .useOpticalBounds)
-        let drawX = centerX - bounds.width * 0.5
+        let drawX: CGFloat
+        if al == "left" {
+            drawX = centerX
+        } else if al == "right" {
+            drawX = centerX - bounds.width
+        } else {
+            drawX = centerX - bounds.width * 0.5
+        }
         let drawY = startY + CGFloat(idx) * lineHeight
         ctx.textPosition = CGPoint(x: drawX, y: drawY)
         CTLineDraw(ctLine, ctx)
@@ -226,7 +346,9 @@ func renderScene(
             let fsz = CGFloat(el.size ?? 28.0)
             let pw = max(CGFloat(txt.count) * fsz * 0.56 + 64.0, CGFloat(el.w ?? 0.0) * W)
             let ph = fsz * 2.1
-            let rect = CGRect(x: cx - pw * 0.5, y: cy - ph * 0.5, width: pw, height: ph)
+            let al = (el.align ?? "center").lowercased()
+            let rx: CGFloat = (al == "left") ? cx : ((al == "right") ? (cx - pw) : (cx - pw * 0.5))
+            let rect = CGRect(x: rx, y: cy - ph * 0.5, width: pw, height: ph)
             addRoundedRect(ctx, rect: rect, radius: ph * 0.5)
             ctx.setFillColor(parseHex(el.bg, fallback: (0.99, 0.95, 0.93, 1)))
             ctx.fillPath()
@@ -236,13 +358,13 @@ func renderScene(
                 ctx.setLineWidth(2.0)
                 ctx.strokePath()
             }
-            drawMultilineText(ctx, text: txt, centerX: cx, centerY: cy, fontSize: fsz, bold: true, color: parseHex(el.color, fallback: (0.71, 0.33, 0.20, 1)), maxWidth: pw)
+            drawMultilineText(ctx, text: txt, centerX: rect.midX, centerY: cy, fontSize: fsz, bold: true, color: parseHex(el.color, fallback: (0.71, 0.33, 0.20, 1)), maxWidth: pw)
 
         case "text":
             let txt = el.text ?? ""
             let fsz = CGFloat(el.size ?? 54.0)
             let isBold = (el.weight ?? "bold").lowercased() == "bold"
-            drawMultilineText(ctx, text: txt, centerX: cx, centerY: cy, fontSize: fsz, bold: isBold, color: parseHex(el.color, fallback: (0.12, 0.118, 0.106, 1)), maxWidth: W * 0.88)
+            drawMultilineText(ctx, text: txt, centerX: cx, centerY: cy, fontSize: fsz, bold: isBold, color: parseHex(el.color, fallback: (0.12, 0.118, 0.106, 1)), maxWidth: W * 0.88, align: el.align ?? "center")
 
         case "counter":
             let fromV = el.from ?? 0.0
@@ -268,8 +390,11 @@ func renderScene(
             ctx.setFillColor(parseHex(el.fill, fallback: (0.79, 0.39, 0.26, 1)))
             ctx.fillPath()
 
-        case "image":
-            if let src = el.src, let cgImg = loadCGImage(src, baseDir: baseDir) {
+        case "image", "video":
+            let cgOpt: CGImage? = (el.type == "video")
+                ? (el.src != nil ? loadVideoFrame(el.src!, at: max(0.0, localTime - delay), baseDir: baseDir) : nil)
+                : (el.src != nil ? loadCGImage(el.src!, baseDir: baseDir) : nil)
+            if let cgImg = cgOpt {
                 let rw = CGFloat(el.w ?? 0.84) * W
                 let rh = CGFloat(el.h ?? 0.42) * H
                 let rect = CGRect(x: cx - rw * 0.5, y: cy - rh * 0.5, width: rw, height: rh)
@@ -286,6 +411,15 @@ func renderScene(
                 ctx.scaleBy(x: 1.0, y: -1.0)
                 ctx.draw(cgImg, in: drawRect)
                 ctx.restoreGState()
+                // Optional dark tint scrim via el.fill (e.g. "#000000" for readable subtitles over full-bleed uploaded video)
+                if let scrimHex = el.fill, !scrimHex.isEmpty {
+                    ctx.saveGState()
+                    ctx.setAlpha(0.38)
+                    addRoundedRect(ctx, rect: rect, radius: rad)
+                    ctx.setFillColor(parseHex(scrimHex, fallback: (0, 0, 0, 1)))
+                    ctx.fillPath()
+                    ctx.restoreGState()
+                }
                 if let bHex = el.border {
                     addRoundedRect(ctx, rect: rect, radius: rad)
                     ctx.setStrokeColor(parseHex(bHex))
@@ -413,6 +547,114 @@ func main() throws {
     let sem = DispatchSemaphore(value: 0)
     writer.finishWriting { sem.signal() }
     sem.wait()
+
+    // Optional native audio muxing (Voiceover + Looped Ducked BGM + Meme SFX + Uploaded Video Audio -> H.264 + AAC MP4, zero FFmpeg!)
+    if let aud = project.audio, (aud.voiceover != nil || aud.bgm != nil || !(aud.sfx ?? []).isEmpty || !(aud.video_clips ?? []).isEmpty) {
+        let comp = AVMutableComposition()
+        let vAsset = AVURLAsset(url: outURL)
+        let vDur = vAsset.duration
+        if let vTrackSrc = vAsset.tracks(withMediaType: .video).first,
+           let vTrackDst = comp.addMutableTrack(withMediaType: .video, preferredTrackID: kCMPersistentTrackID_Invalid) {
+            try vTrackDst.insertTimeRange(CMTimeRange(start: .zero, duration: vDur), of: vTrackSrc, at: .zero)
+        }
+
+        var mixParams: [AVMutableAudioMixInputParameters] = []
+
+        if let voPath = aud.voiceover, !voPath.isEmpty {
+            let voURL = voPath.hasPrefix("/") ? URL(fileURLWithPath: voPath) : baseDir.appendingPathComponent(voPath)
+            let voAsset = AVURLAsset(url: voURL)
+            if let aSrc = voAsset.tracks(withMediaType: .audio).first,
+               let aDst = comp.addMutableTrack(withMediaType: .audio, preferredTrackID: kCMPersistentTrackID_Invalid) {
+                let useDur = CMTimeMinimum(voAsset.duration, vDur)
+                try aDst.insertTimeRange(CMTimeRange(start: .zero, duration: useDur), of: aSrc, at: .zero)
+                let p = AVMutableAudioMixInputParameters(track: aDst)
+                p.setVolume(Float(aud.voice_volume ?? 1.0), at: .zero)
+                mixParams.append(p)
+            }
+        }
+
+        if let bgmPath = aud.bgm, !bgmPath.isEmpty {
+            let bgmURL = bgmPath.hasPrefix("/") ? URL(fileURLWithPath: bgmPath) : baseDir.appendingPathComponent(bgmPath)
+            let bgmAsset = AVURLAsset(url: bgmURL)
+            if let bSrc = bgmAsset.tracks(withMediaType: .audio).first,
+               let bDst = comp.addMutableTrack(withMediaType: .audio, preferredTrackID: kCMPersistentTrackID_Invalid),
+               bgmAsset.duration.seconds > 0.1 {
+                var cursor = CMTime.zero
+                while cursor < vDur {
+                    let rem = CMTimeSubtract(vDur, cursor)
+                    let chunk = CMTimeMinimum(bgmAsset.duration, rem)
+                    try bDst.insertTimeRange(CMTimeRange(start: .zero, duration: chunk), of: bSrc, at: cursor)
+                    cursor = CMTimeAdd(cursor, chunk)
+                }
+                let p = AVMutableAudioMixInputParameters(track: bDst)
+                let bgmVol = Float(aud.bgm_volume ?? (aud.voiceover != nil ? 0.20 : 0.70))
+                p.setVolume(bgmVol, at: .zero)
+                mixParams.append(p)
+            }
+        }
+
+        // Meme SFX Stingers at specific timestamps
+        for ev in (aud.sfx ?? []) {
+            if ev.src.isEmpty { continue }
+            let sURL = ev.src.hasPrefix("/") ? URL(fileURLWithPath: ev.src) : baseDir.appendingPathComponent(ev.src)
+            let sAsset = AVURLAsset(url: sURL)
+            let atTime = CMTime(seconds: max(0.0, ev.at ?? 0.0), preferredTimescale: 600)
+            if atTime >= vDur { continue }
+            if let sSrc = sAsset.tracks(withMediaType: .audio).first,
+               let sDst = comp.addMutableTrack(withMediaType: .audio, preferredTrackID: kCMPersistentTrackID_Invalid) {
+                let maxRem = CMTimeSubtract(vDur, atTime)
+                let useDur = CMTimeMinimum(sAsset.duration, maxRem)
+                if useDur.seconds > 0.02 {
+                    try? sDst.insertTimeRange(CMTimeRange(start: .zero, duration: useDur), of: sSrc, at: atTime)
+                    let p = AVMutableAudioMixInputParameters(track: sDst)
+                    p.setVolume(Float(ev.volume ?? 0.85), at: .zero)
+                    mixParams.append(p)
+                }
+            }
+        }
+
+        // Uploaded Video Original Audio Tracks
+        for vc in (aud.video_clips ?? []) {
+            if vc.src.isEmpty { continue }
+            let cURL = vc.src.hasPrefix("/") ? URL(fileURLWithPath: vc.src) : baseDir.appendingPathComponent(vc.src)
+            let cAsset = AVURLAsset(url: cURL)
+            let atTime = CMTime(seconds: max(0.0, vc.at ?? 0.0), preferredTimescale: 600)
+            if atTime >= vDur { continue }
+            if let cSrc = cAsset.tracks(withMediaType: .audio).first,
+               let cDst = comp.addMutableTrack(withMediaType: .audio, preferredTrackID: kCMPersistentTrackID_Invalid) {
+                let maxRem = CMTimeSubtract(vDur, atTime)
+                let reqDur = vc.duration != nil ? CMTime(seconds: vc.duration!, preferredTimescale: 600) : cAsset.duration
+                let useDur = CMTimeMinimum(CMTimeMinimum(cAsset.duration, reqDur), maxRem)
+                if useDur.seconds > 0.02 {
+                    try? cDst.insertTimeRange(CMTimeRange(start: .zero, duration: useDur), of: cSrc, at: atTime)
+                    let p = AVMutableAudioMixInputParameters(track: cDst)
+                    p.setVolume(Float(vc.volume ?? (aud.voiceover != nil ? 0.25 : 0.85)), at: .zero)
+                    mixParams.append(p)
+                }
+            }
+        }
+
+        let muxURL = outURL.deletingPathExtension().appendingPathExtension("mux.mp4")
+        try? FileManager.default.removeItem(at: muxURL)
+        if let exp = AVAssetExportSession(asset: comp, presetName: AVAssetExportPresetPassthrough) ?? AVAssetExportSession(asset: comp, presetName: AVAssetExportPresetHighestQuality) {
+            // Note: Passthrough cannot apply audioMix volume; use HighestQuality when mixing audio
+            let realExp = AVAssetExportSession(asset: comp, presetName: AVAssetExportPresetHighestQuality) ?? exp
+            realExp.outputURL = muxURL
+            realExp.outputFileType = .mp4
+            if !mixParams.isEmpty {
+                let mix = AVMutableAudioMix()
+                mix.inputParameters = mixParams
+                realExp.audioMix = mix
+            }
+            let es = DispatchSemaphore(value: 0)
+            realExp.exportAsynchronously { es.signal() }
+            es.wait()
+            if realExp.status == .completed, FileManager.default.fileExists(atPath: muxURL.path) {
+                try? FileManager.default.removeItem(at: outURL)
+                try FileManager.default.moveItem(at: muxURL, to: outURL)
+            }
+        }
+    }
 
     let elapsed = CFAbsoluteTimeGetCurrent() - tStart
     let fpsSpeed = Double(totalFrames) / max(0.001, elapsed)

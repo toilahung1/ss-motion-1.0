@@ -2,6 +2,5 @@
 __pycache__/
 *.pyc
 .DS_Store
-bin/
-output.mp4
-docs/*.mp4
+output*.mp4
+*.scene.json
