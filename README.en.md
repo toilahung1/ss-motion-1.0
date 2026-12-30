@@ -22,10 +22,37 @@
 
 ---
 
-## 2. Demo Videos
+## 2. Live Demo Videos (No Download Required)
 
-- **1080p60 Motion Graphics Demo**: [docs/demo_1080p60.mp4](docs/demo_1080p60.mp4)
-- **Open-Source Engine Showcase (1.2x Voiceover)**: [docs/demo_opensource_showcase_1_2x.mp4](docs/demo_opensource_showcase_1_2x.mp4)
+> **Watch Full HD 1080p60 + 48 kHz Audio directly in your browser:** [**Open Online Video Showcase →**](https://toilahung1.github.io/ss-motion-1.0/)
+
+<table>
+  <tr>
+    <th align="center" width="50%">Demo 1 · 1080p60 Motion Graphics (5.0s · 113.6–141.2 FPS)</th>
+    <th align="center" width="50%">Demo 2 · Open-Source Architecture Showcase (1.2x Voice · 58s)</th>
+  </tr>
+  <tr>
+    <td align="center">
+      <a href="https://toilahung1.github.io/ss-motion-1.0/">
+        <img src="docs/demo_1080p60_preview.gif" width="280" alt="SS-Motion 1080p60 Live Preview" />
+      </a>
+      <br />
+      <sub>Rendered from <code>examples/demo_scene.json</code> · <a href="https://toilahung1.github.io/ss-motion-1.0/">▶ Watch Full HD</a> · <a href="docs/demo_1080p60.mp4">MP4</a></sub>
+    </td>
+    <td align="center">
+      <a href="https://toilahung1.github.io/ss-motion-1.0/">
+        <img src="docs/demo_showcase_preview.gif" width="280" alt="SS-Motion Architecture Showcase Preview" />
+      </a>
+      <br />
+      <sub>48 kHz VieNeu-TTS 1.2x + Auto-Ducking · <a href="https://toilahung1.github.io/ss-motion-1.0/">▶ Watch with Audio</a> · <a href="docs/demo_opensource_showcase_1_2x.mp4">MP4</a></sub>
+    </td>
+  </tr>
+</table>
+
+### Architecture Flowchart & System Mindmap
+![SS-Motion 1.0 Architecture Flowchart](docs/diagrams/ss-motion-flowchart.png)
+
+![SS-Motion 1.0 System Mindmap](docs/diagrams/ss-motion-mindmap.png)
 
 ---
 

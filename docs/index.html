@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SS-Motion 1.0 — Demo Trực Tiếp, Flowchart &amp; Mindmap</title>
+  <style>
+    :root {
+      --bg: #faf9f5;
+      --surface: #ffffff;
+      --ink: #141519;
+      --muted: #52525b;
+      --border: #e5e2d9;
+      --accent: #b45309;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Segoe UI", sans-serif;
+      line-height: 1.55;
+      padding: 32px 20px 64px;
+    }
+    .wrap { max-width: 1120px; margin: 0 auto; }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      padding-bottom: 24px;
+      border-bottom: 1.5px solid var(--border);
+      margin-bottom: 36px;
+    }
+    .eyebrow {
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+    h1 { font-size: clamp(24px, 3.6vw, 36px); font-weight: 850; letter-spacing: -0.02em; }
+    .lead { color: var(--muted); max-width: 680px; margin-top: 8px; font-size: 15px; }
+    .actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border-radius: 999px;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 14px;
+      border: 1.5px solid var(--ink);
+      color: var(--ink);
+      background: transparent;
+    }
+    .btn.primary { background: var(--ink); color: var(--bg); }
+    section { margin-bottom: 48px; }
+    h2 { font-size: 22px; font-weight: 800; margin-bottom: 14px; letter-spacing: -0.01em; }
+    .video-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 24px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 8px 24px rgba(20, 21, 25, 0.05);
+    }
+    .card h3 { font-size: 17px; font-weight: 800; margin-bottom: 6px; }
+    .card p { font-size: 13.5px; color: var(--muted); margin-bottom: 14px; }
+    video {
+      width: 100%;
+      max-height: 540px;
+      border-radius: 12px;
+      background: #111114;
+      display: block;
+    }
+    .diagram-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 24px;
+    }
+    .diagram-card img {
+      width: 100%;
+      height: auto;
+      border-radius: 12px;
+      display: block;
+      cursor: zoom-in;
+    }
+    .meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .meta span { font-size: 13px; color: var(--muted); }
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <div class="eyebrow">SS-MOTION 1.0 · ONLINE SHOWCASE</div>
+        <h1>Xem Video Demo Trực Tiếp (Full HD + Âm Thanh)</h1>
+        <p class="lead">Lõi dựng video native <strong>140 KB</strong> Zero-Chrome thay thế Remotion (~113.6–141.2 FPS, RAM 111.6 MB), tích hợp AI Director tự học 62 chu kỳ (96.9/100).</p>
+      </div>
+      <div class="actions">
+        <a class="btn primary" href="https://github.com/toilahung1/ss-motion-1.0/releases/latest">Tải bản cài đặt v1.0.1</a>
+        <a class="btn" href="https://github.com/toilahung1/ss-motion-1.0">Xem GitHub Repo</a>
+      </div>
+    </header>
+
+    <section>
+      <h2>1. Video Demo Phát Trực Tiếp (Không Cần Tải Về)</h2>
+      <div class="video-grid">
+        <div class="card">
+          <h3>Demo 1 · Motion Graphics 1080×1920 @ 60fps</h3>
+          <p>Render trực tiếp từ <code>examples/demo_scene.json</code> trong 2.64 giây (113.6 FPS, 0 Chrome, 0 FFmpeg).</p>
+          <video controls playsinline preload="metadata" poster="demo_1080p60_preview.gif">
+            <source src="demo_1080p60.mp4" type="video/mp4" />
+          </video>
+        </div>
+        <div class="card">
+          <h3>Demo 2 · Thuyết Minh Mã Nguồn Mở (Giọng 1.2x)</h3>
+          <p>VieNeu-TTS v3 Turbo 48 kHz tốc độ 1.2x + nhạc nền Auto-Ducking giới thiệu kiến trúc SS-Motion &amp; SS-Image.</p>
+          <video controls playsinline preload="metadata" poster="demo_showcase_preview.gif">
+            <source src="demo_opensource_showcase_1_2x.mp4" type="video/mp4" />
+          </video>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>2. Flowchart Kiến Trúc &amp; Luồng Xử Lý Chi Tiết</h2>
+      <div class="diagram-card">
+        <div class="meta">
+          <strong>End-to-End Architecture &amp; Zero-Chrome Render Pipeline</strong>
+          <span>Bấm vào ảnh để mở kích thước gốc 2x Retina</span>
+        </div>
+        <a href="diagrams/ss-motion-flowchart.png" target="_blank" rel="noopener">
+          <img src="diagrams/ss-motion-flowchart.png" alt="SS-Motion 1.0 Architecture Flowchart" />
+        </a>
+      </div>
+    </section>
+
+    <section>
+      <h2>3. Mindmap Hệ Sinh Thái SS-Motion 1.0</h2>
+      <div class="diagram-card">
+        <div class="meta">
+          <strong>System Mindmap — 6 Trụ Cột Kỹ Thuật &amp; So Sánh Remotion</strong>
+          <span>Bấm vào ảnh để mở kích thước gốc 2x Retina</span>
+        </div>
+        <a href="diagrams/ss-motion-mindmap.png" target="_blank" rel="noopener">
+          <img src="diagrams/ss-motion-mindmap.png" alt="SS-Motion 1.0 System Mindmap" />
+        </a>
+      </div>
+    </section>
+
+    <footer>
+      SS-Motion 1.0 · MIT License · Read-Only Distribution (Download &amp; Install Only)
+    </footer>
+  </div>
+</body>
+</html>

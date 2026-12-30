@@ -6,16 +6,114 @@
 
 ---
 
-## 1. Video Demo Mã Nguồn
+## 1. Video Demo Trực Tiếp (Không Cần Tải Về)
 
-| Video Demo | Nội dung | Thời lượng / Định dạng | Tệp |
-| :--- | :--- | :---: | :--- |
-| **Demo Motion 1080p60** | Render trực tiếp từ `examples/demo_scene.json` (kinetic typography tiếng Việt, KPI counter, ảnh Ken Burns, progress bar) | 5.0s · `1080×1920` · 60fps | [docs/demo_1080p60.mp4](docs/demo_1080p60.mp4) |
-| **Video Giới Thiệu Mã Nguồn (Giọng đọc 1.2x)** | Thuyết minh tiếng Việt tốc độ 1.2x bằng VieNeu-TTS 48 kHz + nhạc nền ducking giới thiệu kiến trúc mã nguồn mở SS-Motion & SS-Image | 58.0s · MP4 H.264 | [docs/demo_opensource_showcase_1_2x.mp4](docs/demo_opensource_showcase_1_2x.mp4) |
+> **Xem Full HD 1080p60 + Âm thanh 48 kHz trực tiếp trên trình duyệt (không cần tải):** [**Mở Trình Phát Video Online →**](https://toilahung1.github.io/ss-motion-1.0/)
+
+<table>
+  <tr>
+    <th align="center" width="50%">Demo 1 · Motion Graphics 1080p60 (5.0s · 113.6–141.2 FPS)</th>
+    <th align="center" width="50%">Demo 2 · Giới Thiệu Mã Nguồn Mở (Giọng Việt 1.2x · 58s)</th>
+  </tr>
+  <tr>
+    <td align="center">
+      <a href="https://toilahung1.github.io/ss-motion-1.0/" title="Xem Full HD 1080p60 trực tiếp">
+        <img src="docs/demo_1080p60_preview.gif" width="280" alt="Demo SS-Motion 1080p60 trực tiếp" />
+      </a>
+      <br />
+      <sub>Render từ <code>examples/demo_scene.json</code> · <a href="https://toilahung1.github.io/ss-motion-1.0/">▶ Xem Full HD</a> · <a href="docs/demo_1080p60.mp4">Tải MP4 (4.5 MB)</a></sub>
+    </td>
+    <td align="center">
+      <a href="https://toilahung1.github.io/ss-motion-1.0/" title="Xem Full HD + Giọng đọc 1.2x trực tiếp">
+        <img src="docs/demo_showcase_preview.gif" width="280" alt="Demo Giới Thiệu Mã Nguồn Mở SS-Motion" />
+      </a>
+      <br />
+      <sub>VieNeu-TTS 48 kHz 1.2x + Auto-Ducking · <a href="https://toilahung1.github.io/ss-motion-1.0/">▶ Xem Full HD + Âm thanh</a> · <a href="docs/demo_opensource_showcase_1_2x.mp4">Tải MP4 (5.0 MB)</a></sub>
+    </td>
+  </tr>
+</table>
 
 ---
 
-## 2. Bảng So Sánh Chi Tiết Với Mã Nguồn Gốc (Remotion)
+## 2. Flowchart Kiến Trúc & Mindmap Hệ Sinh Thái Chi Tiết
+
+### 2.1. Flowchart Luồng Xử Lý Zero-Chrome & Vòng Lặp AI Director Tự Học
+![SS-Motion 1.0 Architecture Flowchart](docs/diagrams/ss-motion-flowchart.png)
+
+<details>
+<summary>Xem thêm bản Flowchart tương tác (Mermaid)</summary>
+
+```mermaid
+flowchart TB
+    IN["Bước 1 · Đầu vào\nPrompt / Trend TikTok / Ảnh / Video Upload\n(6 tỷ lệ: 9:16, 16:9, 4:5, 1:1, 3:4, 21:9)"]
+    AI["Bước 2 · AI Director Đã Tự Train\nscalesize-director:latest\n64 mẫu Gold (bge-m3 RAG) · 6 quy tắc · 96.9/100"]
+    LOOP["Vòng lặp tự học 0 token\n62 chu kỳ · qwen3-vl chấm từng frame"]
+    JSON["Bước 3 · Unified Scene Graph\nscene.json (Scenes · Layers · Spring/Slide · Audio Map)"]
+    MAC["Bước 4A · macOS Native (140 KB)\nSwift + CoreGraphics + CVPixelBufferPool\nVideoToolbox H.264 · 113–141 FPS · 111.6 MB RAM"]
+    WIN["Bước 4B · Windows / Linux\nss_motion.py · Pillow + RAM Cache\nOpenCV H.264 (install_windows.bat)"]
+    AUD["Bước 4C · Hậu Kỳ Âm Thanh\nVieNeu-TTS 48 kHz 1.2x\nAVMutableComposition Auto-Ducking + Meme SFX"]
+    OUT["Bước 5 · Thành Phẩm MP4 1080p60 H.264\n2.12–2.64 giây / 300 frames · Nhanh hơn Remotion 10–20×"]
+
+    IN --> AI
+    AI --> JSON
+    AI -.-> LOOP -.-> AI
+    JSON --> MAC
+    JSON --> WIN
+    JSON --> AUD
+    MAC --> OUT
+    WIN --> OUT
+    AUD --> OUT
+```
+
+</details>
+
+### 2.2. Mindmap Hệ Sinh Thái SS-Motion 1.0
+![SS-Motion 1.0 System Mindmap](docs/diagrams/ss-motion-mindmap.png)
+
+<details>
+<summary>Xem thêm bản Mindmap tương tác (Mermaid)</summary>
+
+```mermaid
+mindmap
+  root((SS-Motion 1.0\n140 KB Zero-Chrome))
+    1. Lõi Native 140 KB
+      0 Chrome / 0 Node / 0 FFmpeg
+      CoreGraphics + CoreText UTF-8
+      CVPixelBufferPool Zero-Alloc
+      AVAssetWriter + VideoToolbox H.264
+    2. AI Director Tự Học
+      scalesize-director:latest
+      62 chu kỳ tự train 0 token
+      64 Gold Exemplars bge-m3 RAG
+      qwen3-vl chấm điểm TB 96.9/100
+      6 quy tắc biên tập WCAG
+    3. So Sánh Remotion
+      140 KB vs 1.02 GB nhỏ hơn 7400x
+      113-141 FPS vs 5-15 FPS
+      10.5 ms vs 2000 ms Frame đầu
+      111.6 MB vs 1.2-2.5 GB RAM
+      MIT 0đ vĩnh viễn
+    4. Khung Hình & Hiệu Ứng
+      6 tỷ lệ 9:16 16:9 4:5 1:1 3:4 21:9
+      6 bố cục Editorial
+      Ảnh Ken Burns & Video Upload
+      spring_up / slide_up / scale_in
+    5. Giọng Đọc & Âm Thanh
+      VieNeu-TTS v3 Turbo 48 kHz
+      Tốc độ 1.2x giữ cao độ tự nhiên
+      Auto-Ducking BGM + Meme SFX
+    6. Đa Nền Tảng & Khoá
+      Windows 1-click install_windows.bat
+      macOS Native ./run.sh
+      Linux Python
+      GitHub Branch Lock Read-Only
+```
+
+</details>
+
+---
+
+## 3. Bảng So Sánh Chi Tiết Với Mã Nguồn Gốc (Remotion)
 
 | Tiêu chí kỹ thuật | Remotion *(Source gốc tham chiếu)* | ZeroChrome *(Tham chiếu)* | **SS-Motion 1.0 (ScaleSize)** |
 | :--- | :---: | :---: | :---: |
@@ -33,9 +131,9 @@
 
 ---
 
-## 3. Giải Thích Kiến Trúc & Kỹ Thuật Tối Ưu
+## 4. Giải Thích Kiến Trúc & Kỹ Thuật Tối Ưu
 
-### 3.1. Tại sao SS-Motion 1.0 nhỏ hơn Remotion 7,400 lần nhưng nhanh gấp 10–20 lần?
+### 4.1. Tại sao SS-Motion 1.0 nhỏ hơn Remotion 7,400 lần nhưng nhanh gấp 10–20 lần?
 Remotion hoạt động bằng cách mở cả một trình duyệt **Headless Chromium**, chạy server React, render DOM → chụp ảnh màn hình từng frame → pipe ảnh PNG/JPEG qua **FFmpeg** để nén MP4. Điều này gây nút cổ chai cực lớn về RAM và I/O.
 
 **SS-Motion 1.0** loại bỏ hoàn toàn tầng trình duyệt:
@@ -45,7 +143,7 @@ Remotion hoạt động bằng cách mở cả một trình duyệt **Headless C
 4. **Hậu kỳ âm thanh 1 bước (`AVMutableComposition`)**: Tự động lặp nhạc nền (`bgm`), giảm âm lượng nhạc nền khi có giọng đọc (*audio ducking*), và chèn chính xác các hiệu ứng SFX theo giây.
 5. **Biên dịch siêu gọn**: Biên dịch với cờ `swiftc -O -whole-module-optimization` và `strip -x` giúp file thực thi chỉ còn **`140 KB`**.
 
-### 3.2. Cách tối ưu tốc độ trên Windows & Linux (`ss_motion.py`)
+### 4.2. Cách tối ưu tốc độ trên Windows & Linux (`ss_motion.py`)
 - Dùng chung 100% chuẩn kịch bản `scene.json` với bản macOS.
 - Cache ảnh nền & font chữ trong RAM (không đọc lại đĩa mỗi frame).
 - Xuất trực tiếp qua `cv2.VideoWriter` (`avc1` H.264 phần cứng nếu hệ thống có codec, tự fallback sang `mp4v`).
@@ -55,7 +153,7 @@ Remotion hoạt động bằng cách mở cả một trình duyệt **Headless C
 
 ---
 
-## 4. Tích Hợp AI Director Đã Tự Huấn Luyện (`ai_director/`)
+## 5. Tích Hợp AI Director Đã Tự Huấn Luyện (`ai_director/`)
 
 Toàn bộ kết quả tự huấn luyện (Self-Training Loop, **0 token cloud**) đã được đóng gói sẵn bên trong thư mục [`ai_director/`](ai_director/):
 
@@ -74,7 +172,7 @@ Toàn bộ kết quả tự huấn luyện (Self-Training Loop, **0 token cloud*
 
 ---
 
-## 5. Hướng Dẫn Cài Đặt (Chỉ Tải Về & Cài Đặt)
+## 6. Hướng Dẫn Cài Đặt (Chỉ Tải Về & Cài Đặt)
 
 ### Trên Windows 10 / 11 (Khuyên dùng)
 1. Cài **Python 3.10+** từ [python.org](https://www.python.org/downloads/windows/) *(nhớ tick chọn **"Add python.exe to PATH"**)*.
@@ -103,7 +201,7 @@ python3 ss_motion.py examples/demo_scene.json output.mp4
 
 ---
 
-## 6. Chính Sách Khoá Chỉnh Sửa & Phát Hành
+## 7. Chính Sách Khoá Chỉnh Sửa & Phát Hành
 
 Kho mã nguồn này được **khoá chỉnh sửa trực tiếp và khoá upload từ bên ngoài** — chỉ phục vụ **tải về và cài đặt** (xem [CONTRIBUTING.md](CONTRIBUTING.md) và [.github/CODEOWNERS](.github/CODEOWNERS)).
 
