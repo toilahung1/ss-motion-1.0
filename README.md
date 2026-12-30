@@ -8,30 +8,17 @@
 
 ## 1. Video Demo Trực Tiếp (Không Cần Tải Về)
 
-> **Xem Full HD 1080p60 + Âm thanh 48 kHz trực tiếp trên trình duyệt (không cần tải):** [**Mở Trình Phát Video Online →**](https://toilahung1.github.io/ss-motion-1.0/)
+> **Xem Full HD + Giọng đọc tiếng Việt 1.2x (48 kHz) trực tiếp trên trình duyệt (không cần tải):** [**Mở Trình Phát Video Online →**](https://toilahung1.github.io/ss-motion-1.0/)
 
-<table>
-  <tr>
-    <th align="center" width="50%">Demo 1 · Motion Graphics 1080p60 (5.0s · 113.6–141.2 FPS)</th>
-    <th align="center" width="50%">Demo 2 · Giới Thiệu Mã Nguồn Mở (Giọng Việt 1.2x · 58s)</th>
-  </tr>
-  <tr>
-    <td align="center">
-      <a href="https://toilahung1.github.io/ss-motion-1.0/" title="Xem Full HD 1080p60 trực tiếp">
-        <img src="docs/demo_1080p60_preview.gif" width="280" alt="Demo SS-Motion 1080p60 trực tiếp" />
-      </a>
-      <br />
-      <sub>Render từ <code>examples/demo_scene.json</code> · <a href="https://toilahung1.github.io/ss-motion-1.0/">▶ Xem Full HD</a> · <a href="docs/demo_1080p60.mp4">Tải MP4 (4.5 MB)</a></sub>
-    </td>
-    <td align="center">
-      <a href="https://toilahung1.github.io/ss-motion-1.0/" title="Xem Full HD + Giọng đọc 1.2x trực tiếp">
-        <img src="docs/demo_showcase_preview.gif" width="280" alt="Demo Giới Thiệu Mã Nguồn Mở SS-Motion" />
-      </a>
-      <br />
-      <sub>VieNeu-TTS 48 kHz 1.2x + Auto-Ducking · <a href="https://toilahung1.github.io/ss-motion-1.0/">▶ Xem Full HD + Âm thanh</a> · <a href="docs/demo_opensource_showcase_1_2x.mp4">Tải MP4 (5.0 MB)</a></sub>
-    </td>
-  </tr>
-</table>
+<p align="center">
+  <a href="https://toilahung1.github.io/ss-motion-1.0/" title="Xem Full HD + Giọng đọc 1.2x trực tiếp">
+    <img src="docs/demo_showcase_preview.gif" width="320" alt="Video Giới Thiệu Mã Nguồn Mở SS-Motion 1.0" />
+  </a>
+  <br />
+  <strong>Video Giới Thiệu Mã Nguồn Mở SS-Motion 1.0 (58s · Giọng Việt 1.2x VieNeu-TTS 48 kHz + Nhạc nền Auto-Ducking)</strong>
+  <br />
+  <a href="https://toilahung1.github.io/ss-motion-1.0/">▶ Xem Full HD + Âm thanh trực tiếp</a> · <a href="docs/demo_opensource_showcase_1_2x.mp4">Tải MP4 (5.0 MB)</a>
+</p>
 
 ---
 
